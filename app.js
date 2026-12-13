@@ -87,7 +87,19 @@ function tr(k, v) {
 }
 
 function dt(x) {
-  return x.ts ? new Date(x.ts).toLocaleDateString(S.lang === "sw" ? "sw-KE" : "en-GB", { day: "numeric", month: "short" }) : x.d;
+  if (!x.ts) return x.d || "";
+  var locale = S.lang === "sw" ? "sw-KE" : "en-GB";
+  var d = new Date(x.ts);
+  var dateStr = d.toLocaleDateString(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+  var timeStr = d.toLocaleTimeString(locale, {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+  return dateStr + ", " + timeStr;
 }
 
 try {
