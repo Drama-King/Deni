@@ -97,7 +97,10 @@ function dt(x) {
   });
   var timeStr = d.toLocaleTimeString(locale, {
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
+    hour12: true
+  }).replace(/\b(am|pm)\b/i, function (m) {
+    return m.toUpperCase();
   });
   return dateStr + ", " + timeStr;
 }
@@ -205,7 +208,13 @@ function render() {
 $("add").onclick = function () {
   var n = $("nm").value.trim();
   if (!n) { $("nm").focus(); return; }
-  var c = { id: Date.now().toString(36), n: n, p: $("ph").value.trim(), t: [] };
+  var c = {
+    id: Date.now().toString(36),
+    n: n,
+    p: $("ph").value.trim(),
+    createdTs: Date.now(),
+    t: []
+  };
   S.c.push(c);
   openId = c.id;
   view = "all";
@@ -275,7 +284,12 @@ $("lang").onchange = function () {
 };
 
 $("copy").onclick = function () {
-  var t = S.c.filter(function (c) { return bal(c) > 0; }).sort(function (a, b) { return bal(b) - bal(a); }).map(function (c) { return c.n + ": " + fmt(bal(c)); }).join("\n") || tr("nobodyOwes");
+  var stamp = dt({ ts: Date.now() });
+  var body = S.c.filter(function (c) { return bal(c) > 0; })
+    .sort(function (a, b) { return bal(b) - bal(a); })
+    .map(function (c) { return c.n + ": " + fmt(bal(c)); })
+    .join("\n") || tr("nobodyOwes");
+  var t = "Deni (" + stamp + ")\n" + body;
   var b = this;
   try {
     navigator.clipboard.writeText(t).then(function () {
